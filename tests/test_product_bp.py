@@ -1,0 +1,31 @@
+import unittest
+
+from app import app
+
+
+class ProductBlueprintTests(unittest.TestCase):
+    def setUp(self):
+        app.config["TESTING"] = True
+        self.client = app.test_client()
+
+    def test_product_list(self):
+        response = self.client.get("/products/")
+
+        self.assertEqual(response.status_code, 200)
+        page = response.get_data(as_text=True)
+        for name in ("Laptop", "Phone", "PC"):
+            self.assertIn(name, page)
+
+    def test_product_detail(self):
+        response = self.client.get("/products/1")
+
+        self.assertEqual(response.status_code, 200)
+        page = response.get_data(as_text=True)
+        self.assertIn("Laptop", page)
+        self.assertIn("1200", page)
+        self.assertIn("Intel Core i7", page)
+
+    def test_product_not_found(self):
+        response = self.client.get("/products/99")
+
+        self.assertEqual(response.status_code, 404)
