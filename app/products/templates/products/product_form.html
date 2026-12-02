@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% from '_form_macros.html' import render_field %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+    {{ form.hidden_tag() }}
+
+   {% if form.csrf_token is defined %}
+    {% for error in form.csrf_token.errors %}
+        <div class="alert alert-danger" role="alert">{{ error }}</div>
+    {% endfor %}
+{% endif %}
+
+    {{ render_field(form.name) }}
+    {{ render_field(form.content) }}
+    {{ render_field(form.price) }}
+    {{ render_field(form.category, 'form-select') }}
+    {{ render_field(form.quantity) }}
+
+    {% if product and product.image %}
+        <p>Поточне зображення:</p>
+        <img src="{{ url_for('products.static', filename=product.image) }}"
+             alt="{{ product.name }}" width="150" class="img-thumbnail mb-3">
+        <p>Щоб залишити це зображення, пропусти поле завантаження.</p>
+    {% endif %}
+
+    {{ render_field(form.image) }}
+    {{ form.submit(class='btn btn-primary') }}
+    <a href="{{ url_for('products.product_list') }}" class="btn btn-outline-secondary">
+        До списку товарів
+    </a>
+</form>
+{% endblock %}

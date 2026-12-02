@@ -1,12 +1,14 @@
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
+from threading import Lock
 
 from flask import current_app
 from tinydb import TinyDB
 
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parents[2] / "data" / "products.json"
+DB_LOCK = Lock()
 
 INITIAL_PRODUCTS = [
     {
@@ -44,7 +46,7 @@ def open_products():
     db_path = Path(current_app.config.get("PRODUCTS_DB_PATH", DEFAULT_DB_PATH))
     db_path.parent.mkdir(parents=True, exist_ok=True)
 
-    with TinyDB(db_path, encoding="utf-8", ensure_ascii=False, indent=2) as db:
+    with DB_LOCK, TinyDB(db_path, encoding="utf-8", ensure_ascii=False, indent=2) as db:
         needs_initial_data = "products" not in db.tables()
         products = db.table("products")
 
