@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Вхід</h1>
+
+<form method="post" action="{{ url_for('users.login') }}">
+    <div class="mb-3">
+        <label for="username" class="form-label">Логін</label>
+        <input id="username" name="username" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+        <label for="password" class="form-label">Пароль</label>
+        <input id="password" name="password" type="password"
+               class="form-control" required>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Увійти</button>
+</form>
+{% endblock %}
