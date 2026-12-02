@@ -1,16 +1,22 @@
 {% extends 'base.html' %}
+{% from '_form_macros.html' import render_field %}
 
 {% block content %}
-<h2>Контакти</h2>
-<form>
-    <div class="mb-3">
-        <label for="name" class="form-label">Ваше ім'я</label>
-        <input type="text" class="form-control" id="name">
-    </div>
-    <div class="mb-3">
-        <label for="message" class="form-label">Повідомлення</label>
-        <textarea class="form-control" id="message" rows="3"></textarea>
-    </div>
-    <button type="submit" class="btn btn-primary">Відправити</button>
+<h1>Контакти</h1>
+
+<form method="post" action="{{ url_for('contacts') }}" novalidate>
+    {{ form.hidden_tag() }}
+
+    {% for error in form.csrf_token.errors %}
+        <div class="alert alert-danger" role="alert">Помилка перевірки форми. {{ error }}</div>
+    {% endfor %}
+
+    {{ render_field(form.name) }}
+    {{ render_field(form.email) }}
+    {{ render_field(form.phone) }}
+    {{ render_field(form.subject, 'form-select') }}
+    {{ render_field(form.message) }}
+
+    {{ form.submit(class='btn btn-primary') }}
 </form>
 {% endblock %}
