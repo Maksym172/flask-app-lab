@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from app import app
+from run import app
 
 
 class ProductBlueprintTests(unittest.TestCase):

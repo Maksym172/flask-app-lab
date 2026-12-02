@@ -2,19 +2,22 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from flask import flash, redirect, render_template, request, url_for
+from flask import current_app, flash, redirect, render_template, request, url_for
 
-from . import app
 from .forms import ContactForm
 
 
-@app.route("/")
+def register_routes(app):
+    app.add_url_rule("/", view_func=resume)
+    app.add_url_rule("/contact", view_func=contacts, methods=["GET", "POST"])
+    app.add_url_rule("/contacts", view_func=contacts, methods=["GET", "POST"])
+    app.add_url_rule("/homepage", view_func=home)
+
+
 def resume():
     return render_template("resume.html", title="Моє Резюме")
 
 
-@app.route("/contacts", methods=["GET", "POST"])
-@app.route("/contact", methods=["GET", "POST"])
 def contacts():
     form = ContactForm()
 
@@ -28,13 +31,13 @@ def contacts():
             "message": form.message.data,
         }
 
-        log_path = Path(app.instance_path) / "contacts.log"
+        log_path = Path(current_app.instance_path) / "contacts.log"
         try:
             log_path.parent.mkdir(parents=True, exist_ok=True)
             with log_path.open("a", encoding="utf-8") as log_file:
                 log_file.write(json.dumps(entry, ensure_ascii=False) + "\n")
         except OSError:
-            app.logger.exception("Не вдалося записати повідомлення у файл")
+            current_app.logger.exception("Не вдалося записати повідомлення у файл")
             flash("Не вдалося зберегти повідомлення. Спробуйте ще раз.", "danger")
         else:
             flash("Повідомлення успішно надіслано й збережено.", "success")
@@ -47,7 +50,6 @@ def contacts():
     return render_template("contacts.html", title="Контакти", form=form)
 
 
-@app.route("/homepage")
 def home():
     return render_template(
         "homepage.html",

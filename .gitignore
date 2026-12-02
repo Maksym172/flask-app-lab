@@ -3,3 +3,4 @@ __pycache__/
 /app/products/static/uploads/
 /data/products.json
 /instance/
+/.env

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from '_form_macros.html' import render_field %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+
+<form method="post" novalidate>
+    {{ form.hidden_tag() }}
+
+    {% if form.csrf_token is defined %}
+        {% for error in form.csrf_token.errors %}
+            <div class="alert alert-danger" role="alert">{{ error }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {{ render_field(form.title) }}
+    {{ render_field(form.content) }}
+    {{ render_field(form.category, 'form-select') }}
+    {{ render_field(form.publish_date) }}
+    {{ render_field(form.enabled, 'form-check-input') }}
+
+    {{ form.submit(class='btn btn-primary') }}
+    <a href="{{ url_for('posts.all_posts') }}" class="btn btn-outline-secondary">
+        Скасувати
+    </a>
+</form>
+{% endblock %}
