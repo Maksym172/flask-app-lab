@@ -16,6 +16,8 @@
     {{ render_field(form.title) }}
     {{ render_field(form.content) }}
     {{ render_field(form.category, 'form-select') }}
+    {{ render_field(form.author_id, 'form-select') }}
+    {{ render_field(form.tags, 'form-select') }}
     {{ render_field(form.publish_date) }}
     {{ render_field(form.enabled, 'form-check-input') }}
 

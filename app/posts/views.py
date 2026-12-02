@@ -1,10 +1,19 @@
-from flask import flash, redirect, render_template, request, session, url_for
+from flask import flash, redirect, render_template, request, url_for
 
 from app import db
 
 from . import post_bp
 from .forms import DeletePostForm, PostForm
-from .models import Post
+from .models import Post, Tag
+
+
+def get_selected_tags(tag_ids):
+    if not tag_ids:
+        return []
+
+    return db.session.scalars(
+        db.select(Tag).where(Tag.id.in_(tag_ids))
+    ).all()
 
 
 @post_bp.get("")
@@ -29,7 +38,8 @@ def create_post():
             content=form.content.data,
             category=form.category.data,
             is_active=form.enabled.data,
-            author=session.get("username") or "Anonymous",
+            user_id=form.author_id.data,
+            tags=get_selected_tags(form.tags.data),
         )
 
         if form.publish_date.data is not None:
@@ -45,6 +55,8 @@ def create_post():
         flash("Перевірте поля форми.", "danger")
 
     return render_template("posts/add_post.html", title="Додати пост", form=form)
+
+
 @post_bp.get("/<int:post_id>")
 def detail_post(post_id):
     post = db.get_or_404(Post, post_id)
@@ -59,17 +71,27 @@ def detail_post(post_id):
 @post_bp.route("/<int:post_id>/update", methods=["GET", "POST"])
 def update_post(post_id):
     post = db.get_or_404(Post, post_id)
-    form = PostForm(
-        obj=post,
-        enabled=post.is_active,
-        publish_date=post.posted,
-    )
+
+    if request.method == "GET":
+        form = PostForm(data={
+            "title": post.title,
+            "content": post.content,
+            "category": post.category,
+            "enabled": post.is_active,
+            "publish_date": post.posted,
+            "author_id": post.user_id,
+            "tags": [tag.id for tag in post.tags],
+        })
+    else:
+        form = PostForm()
 
     if form.validate_on_submit():
         post.title = form.title.data.strip()
         post.content = form.content.data
         post.category = form.category.data
         post.is_active = form.enabled.data
+        post.user_id = form.author_id.data
+        post.tags = get_selected_tags(form.tags.data)
 
         if form.publish_date.data is not None:
             post.posted = form.publish_date.data

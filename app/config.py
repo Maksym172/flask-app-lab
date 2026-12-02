@@ -1,7 +1,11 @@
+import os
+
+
 class Config:
     SECRET_KEY = None
     SQLALCHEMY_DATABASE_URI = "sqlite:///data.sqlite"
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SQLALCHEMY_ECHO = os.environ.get("LAB8_SQL_ECHO") == "1"
 
 
 class DevelopmentConfig(Config):
