@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Акаунт</h1>
+<p>Ім’я користувача: {{ user.username }}</p>
+<p>Електронна пошта: {{ user.email }}</p>
+
+<a class="btn btn-primary" href="{{ url_for('users.user_list') }}">
+    Список користувачів
+</a>
+<a class="btn btn-outline-secondary" href="{{ url_for('users.profile') }}">
+    Налаштування профілю
+</a>
+{% endblock %}

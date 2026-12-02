@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Користувачі</h1>
+
+{% if users %}
+    <p>Кількість користувачів: {{ users|length }}</p>
+    <ul>
+        {% for user in users %}
+            <li>{{ user.username }}</li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>Користувачів поки немає.</p>
+{% endif %}
+
+<a class="btn btn-outline-secondary" href="{{ url_for('users.account') }}">
+    До акаунта
+</a>
+{% endblock %}
